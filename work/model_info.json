@@ -1,0 +1,265 @@
+{
+ "lgb_full": {
+  "features": [
+   "bikes",
+   "cap",
+   "fill",
+   "age_steps",
+   "lag1",
+   "lag2",
+   "lag3",
+   "lag6",
+   "d10",
+   "d30",
+   "d60",
+   "roll_mean60",
+   "roll_std60",
+   "tod_sin",
+   "tod_cos",
+   "hour",
+   "dow",
+   "daytype",
+   "loc_type",
+   "dist_mrt_m",
+   "n_neighbors",
+   "lat",
+   "lon",
+   "nbr_fill",
+   "nbr_d30",
+   "nbr_empty_frac",
+   "nbr_bikes",
+   "prof_bikes_now",
+   "prof_empty_now",
+   "prof_bikes_30",
+   "prof_empty_30",
+   "prof_bikes_60",
+   "prof_empty_60"
+  ],
+  "best_iter": {
+   "30": [
+    500,
+    50
+   ],
+   "60": [
+    500,
+    57
+   ]
+  },
+  "train_rows": 1200000
+ },
+ "lgb_l2": {
+  "features": [
+   "bikes",
+   "cap",
+   "fill",
+   "age_steps",
+   "lag1",
+   "lag2",
+   "lag3",
+   "lag6",
+   "d10",
+   "d30",
+   "d60",
+   "roll_mean60",
+   "roll_std60",
+   "tod_sin",
+   "tod_cos",
+   "hour",
+   "dow",
+   "daytype",
+   "loc_type",
+   "dist_mrt_m",
+   "n_neighbors",
+   "lat",
+   "lon",
+   "nbr_fill",
+   "nbr_d30",
+   "nbr_empty_frac",
+   "nbr_bikes",
+   "prof_bikes_now",
+   "prof_empty_now",
+   "prof_bikes_30",
+   "prof_empty_30",
+   "prof_bikes_60",
+   "prof_empty_60"
+  ],
+  "best_iter": {
+   "30": [
+    476,
+    50
+   ],
+   "60": [
+    443,
+    57
+   ]
+  },
+  "train_rows": 1200000
+ },
+ "lgb_no_nbr": {
+  "features": [
+   "bikes",
+   "cap",
+   "fill",
+   "age_steps",
+   "lag1",
+   "lag2",
+   "lag3",
+   "lag6",
+   "d10",
+   "d30",
+   "d60",
+   "roll_mean60",
+   "roll_std60",
+   "tod_sin",
+   "tod_cos",
+   "hour",
+   "dow",
+   "daytype",
+   "loc_type",
+   "dist_mrt_m",
+   "n_neighbors",
+   "lat",
+   "lon",
+   "prof_bikes_now",
+   "prof_empty_now",
+   "prof_bikes_30",
+   "prof_empty_30",
+   "prof_bikes_60",
+   "prof_empty_60"
+  ],
+  "best_iter": {
+   "30": [
+    500,
+    47
+   ],
+   "60": [
+    500,
+    47
+   ]
+  },
+  "train_rows": 1200000
+ },
+ "lgb_no_prof": {
+  "features": [
+   "bikes",
+   "cap",
+   "fill",
+   "age_steps",
+   "lag1",
+   "lag2",
+   "lag3",
+   "lag6",
+   "d10",
+   "d30",
+   "d60",
+   "roll_mean60",
+   "roll_std60",
+   "tod_sin",
+   "tod_cos",
+   "hour",
+   "dow",
+   "daytype",
+   "loc_type",
+   "dist_mrt_m",
+   "n_neighbors",
+   "lat",
+   "lon",
+   "nbr_fill",
+   "nbr_d30",
+   "nbr_empty_frac",
+   "nbr_bikes"
+  ],
+  "best_iter": {
+   "30": [
+    500,
+    490
+   ],
+   "60": [
+    500,
+    494
+   ]
+  },
+  "train_rows": 1200000
+ },
+ "lgb_basic": {
+  "features": [
+   "bikes",
+   "cap",
+   "fill",
+   "age_steps",
+   "lag1",
+   "lag2",
+   "lag3",
+   "lag6",
+   "d10",
+   "d30",
+   "d60",
+   "roll_mean60",
+   "roll_std60",
+   "tod_sin",
+   "tod_cos",
+   "hour",
+   "dow",
+   "daytype"
+  ],
+  "best_iter": {
+   "30": [
+    500,
+    398
+   ],
+   "60": [
+    500,
+    460
+   ]
+  },
+  "train_rows": 1200000
+ },
+ "lgb_1month": {
+  "features": [
+   "bikes",
+   "cap",
+   "fill",
+   "age_steps",
+   "lag1",
+   "lag2",
+   "lag3",
+   "lag6",
+   "d10",
+   "d30",
+   "d60",
+   "roll_mean60",
+   "roll_std60",
+   "tod_sin",
+   "tod_cos",
+   "hour",
+   "dow",
+   "daytype",
+   "loc_type",
+   "dist_mrt_m",
+   "n_neighbors",
+   "lat",
+   "lon",
+   "nbr_fill",
+   "nbr_d30",
+   "nbr_empty_frac",
+   "nbr_bikes",
+   "prof_bikes_now",
+   "prof_empty_now",
+   "prof_bikes_30",
+   "prof_empty_30",
+   "prof_bikes_60",
+   "prof_empty_60"
+  ],
+  "best_iter": {
+   "30": [
+    499,
+    58
+   ],
+   "60": [
+    490,
+    55
+   ]
+  },
+  "train_rows": 523720
+ }
+}

@@ -1,0 +1,9 @@
+raw/
+data/
+weather/
+work/*.parquet
+!work/profile.parquet
+!work/capacity.parquet
+__pycache__/
+.archive_tmp/
+REPORT_NOTES.md

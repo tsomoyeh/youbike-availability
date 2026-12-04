@@ -1,0 +1,9 @@
+pandas>=2.0
+numpy
+scikit-learn
+lightgbm
+torch
+pyarrow
+matplotlib
+requests
+joblib
