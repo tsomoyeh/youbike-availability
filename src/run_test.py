@@ -6,17 +6,20 @@ the trained models (all from the 2025 archive). Nothing is re-tuned on the test 
 Usage: python3 run_test.py [--start 2026-12-03] [--end 2026-12-10]
 Writes work/test.parquet, work/preds_test.parquet, then runs evaluate.py test.
 """
+import os
+
+# LightGBM and PyTorch each ship an OpenMP runtime; on macOS they can deadlock when both use threads
+os.environ.setdefault("OMP_NUM_THREADS", "1")
 import argparse
 import glob
 import json
 
-import joblib
 import pandas as pd
 
 import evaluate
 from config import RAW_TEST, WORK
 from dataset import build_features, load_readings, relevant_stations, to_grid
-from models import GRUModel, LGBModel, predict_hist_avg, predict_persistence
+from models import GRUModel, LGBModel, LinearModel, predict_hist_avg, predict_persistence
 
 MODELS = WORK / "models"
 
@@ -34,22 +37,32 @@ def main(start=None, end=None):
     bikes, age, cap = to_grid(readings, start, end)
     profile = pd.read_parquet(WORK / "profile.parquet")
     test = build_features(bikes, age, cap, stations, neighbors, profile)
-    # drop the first 2 hours (no history yet) and rows after the last collected snapshot
-    test = test[test["ts"] >= test["ts"].min() + pd.Timedelta("2h")]
+    # drop the first 2 hours (no history yet), and the last hour before collection stopped:
+    # there the 30/60-min targets would only be the last reading carried forward
+    last_reading = readings["infoTime"].max()
+    test = test[(test["ts"] >= test["ts"].min() + pd.Timedelta("2h"))
+                & (test["ts"] <= last_reading - pd.Timedelta("60min"))]
     test.to_parquet(WORK / "test.parquet")
     print(f"{len(test):,} test rows, {test['sno'].nunique()} stations, "
           f"near-empty@30 = {test['empty30'].mean():.3f}")
 
     info = json.loads((WORK / "model_info.json").read_text())
-    preds = {"persistence": predict_persistence(test), "hist_avg": predict_hist_avg(test),
-             "linear": joblib.load(MODELS / "linear.joblib").predict(test)}
+    preds = {"persistence": predict_persistence(test), "hist_avg": predict_hist_avg(test)}
+
+    def add(name, fn):  # one model failing to load should not stop the evaluation
+        try:
+            preds[name] = fn()
+        except Exception as e:
+            print(f"skip {name}: {type(e).__name__}: {e}")
+
+    add("linear", lambda: LinearModel.load_json(MODELS / "linear.json").predict(test))
     for name, meta in info.items():
         feats = meta["features"]
         if not set(feats) <= set(test.columns):
             print(f"skip {name}: test data lacks {sorted(set(feats) - set(test.columns))}")
             continue
-        preds[name] = LGBModel.load(str(MODELS / name), feats).predict(test)
-    preds["gru"] = GRUModel.load(MODELS / "gru.pt").predict(test)
+        add(name, lambda n=name, f=feats: LGBModel.load(str(MODELS / n), f).predict(test))
+    add("gru", lambda: GRUModel.load(MODELS / "gru.pt").predict(test))
 
     out = test[["sno", "ts", "bikes", "cap", "y30", "y60", "empty30", "empty60"]].copy()
     for name, p in preds.items():

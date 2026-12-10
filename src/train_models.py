@@ -18,7 +18,6 @@ import json
 import sys
 import time
 
-import joblib
 import pandas as pd
 
 from config import WORK
@@ -57,7 +56,7 @@ def main(quick=False):
     t = time.time()
     lin = LinearModel(feature_set("full", train.columns)).fit(train)
     record("linear", lin.predict)
-    joblib.dump(lin, MODELS / "linear.joblib")
+    lin.save_json(MODELS / "linear.json")
     print(f"linear done ({time.time() - t:.0f}s)")
 
     lgb_runs = {

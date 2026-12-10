@@ -5,6 +5,10 @@ and the trained LightGBM model to forecast the study stations whose name matches
 
 Usage: python3 demo.py 公館
 """
+import os
+
+# LightGBM and PyTorch each ship an OpenMP runtime; on macOS they can deadlock when both use threads
+os.environ.setdefault("OMP_NUM_THREADS", "1")
 import glob
 import json
 import sys

@@ -77,12 +77,40 @@ class LinearModel:
         return self
 
     def predict(self, df):
+        """Plain numpy prediction, so saved models load without matching sklearn versions."""
+        if not hasattr(self, "W"):
+            self._export()
         X = self._X(df)
         out = pd.DataFrame(index=df.index)
         for h in HORIZONS:
-            out[f"r{h}"] = np.clip(df["bikes"].to_numpy() + self.reg[h].predict(X), 0, df["cap"].to_numpy())
-            out[f"p{h}"] = self.clf[h].predict_proba(X)[:, 1]
+            d = X @ self.W[h]["reg"] + self.B[h]["reg"]
+            z = X @ self.W[h]["clf"] + self.B[h]["clf"]
+            out[f"r{h}"] = np.clip(df["bikes"].to_numpy() + d, 0, df["cap"].to_numpy())
+            out[f"p{h}"] = 1.0 / (1.0 + np.exp(-z))
         return out
+
+    def _export(self):
+        self.W = {h: {"reg": np.asarray(self.reg[h].coef_, float).ravel(),
+                      "clf": np.asarray(self.clf[h].coef_, float).ravel()} for h in HORIZONS}
+        self.B = {h: {"reg": float(np.ravel(self.reg[h].intercept_)[0]),
+                      "clf": float(np.ravel(self.clf[h].intercept_)[0])} for h in HORIZONS}
+
+    def save_json(self, path):
+        import json
+        self._export()
+        d = {"feats": self.feats, "med": self.med.tolist(), "mu": self.mu.tolist(), "sd": self.sd.tolist(),
+             "W": {h: {k: v.tolist() for k, v in w.items()} for h, w in self.W.items()}, "B": self.B}
+        open(path, "w").write(json.dumps(d))
+
+    @classmethod
+    def load_json(cls, path):
+        import json
+        d = json.loads(open(path).read())
+        m = cls(d["feats"])
+        m.med, m.mu, m.sd = (pd.Series(d[k], index=d["feats"]) for k in ("med", "mu", "sd"))
+        m.W = {h: {k: np.array(v) for k, v in w.items()} for h, w in d["W"].items()}
+        m.B = d["B"]
+        return m
 
 
 # ---------- LightGBM ----------
