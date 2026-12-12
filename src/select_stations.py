@@ -1,8 +1,8 @@
 """Pick the study stations and build station metadata.
 
 160 stations, stratified by location type so the evaluation covers different usage patterns:
-  - 60 next to MRT stations (name contains 捷運)
-  - 40 at universities / schools (大學, 校區, 學院, 高中, 國中, 國小)
+  - 60 next to MRT stations (Chinese name contains 捷運 = "MRT")
+  - 40 at universities / schools (Chinese name contains a school word, see SCHOOL_WORDS)
   - 60 other (mostly residential / street stations)
 Only stations that report regularly in the archive are eligible.
 Also computes each station's distance to the nearest MRT-named station and its neighbors
@@ -15,6 +15,8 @@ import pandas as pd
 
 from config import RAW_HIST, WORK, NEIGHBOR_RADIUS_M, SEED
 
+# The 2025 archive only has Chinese station names, so location types are matched on Chinese words:
+# university, campus, college, senior high, junior high, elementary school, school
 SCHOOL_WORDS = ["大學", "校區", "學院", "高中", "國中", "國小", "學校"]
 
 
@@ -41,7 +43,7 @@ def main():
     name = sites["sna"].str.replace("YouBike2.0_", "", regex=False)
     sites["loc_type"] = "other"
     sites.loc[name.str.contains("|".join(SCHOOL_WORDS)), "loc_type"] = "school"
-    sites.loc[name.str.contains("捷運"), "loc_type"] = "mrt"
+    sites.loc[name.str.contains("捷運"), "loc_type"] = "mrt"  # 捷運 = MRT
 
     dist = haversine_matrix(sites["latitude"].to_numpy(), sites["longitude"].to_numpy())
     mrt = sites["loc_type"].eq("mrt").to_numpy()

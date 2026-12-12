@@ -51,7 +51,7 @@ bash download_archive.sh                         # 2025 archive -> raw/  (~450 M
 bash run_all.sh                                  # features, training, evaluation, final test
 
 # demo
-cd src && python3 demo.py 捷運
+cd src && python3 demo.py MRT
 ```
 
 Shortcut: trained models, station list and profiles are already in `work/`, so after collecting
